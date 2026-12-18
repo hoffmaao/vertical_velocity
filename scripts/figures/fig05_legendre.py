@@ -87,12 +87,18 @@ def main(letters: str = "abcd", out: Path | None = None) -> None:
         style.grid(ax)
     every = 40          # one marker per 40 samples: series stay identifiable
 
+    # Panel (a) draws the basis functions, not fits, so it keeps clear of the
+    # red and blue that (b)-(c) give the degree-1 and degree-4 fits: L1 and
+    # L2 take orange and brown, and L3 and L4 keep green and purple.
+    BASIS_COLOURS = (style.INK, "#ff7f0e", "#8c564b",
+                     style.CATEGORICAL[2], style.CATEGORICAL[3])
+
     def series(n):
-        """Colour and marker of basis degree n: L0 black diamonds, then the
-        fixed order (red circles, blue squares, green, purple)."""
+        """Colour and marker of basis degree n: L0 black diamonds, then
+        orange circles, brown squares, green triangles, purple triangles."""
         if n == 0:
             return style.INK, "D"
-        return style.CATEGORICAL[n - 1], style.MARKERS[n - 1]
+        return BASIS_COLOURS[n], style.MARKERS[n - 1]
 
     # ------------------------------------------------ (a) the orthonormal basis
     ax = axs[0]
