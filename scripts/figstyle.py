@@ -42,15 +42,20 @@ import numpy as np
 import matplotlib.pyplot as plt
 from matplotlib import patheffects as pe
 from matplotlib.colors import LogNorm, Normalize
+from matplotlib.patches import Circle, PathPatch
+from matplotlib.textpath import TextPath
 from matplotlib.ticker import LogFormatterMathtext, MaxNLocator
+from matplotlib.transforms import Affine2D, ScaledTranslation
 
 # ── series grammar (reported.py) ───────────────────────────────────────────
 RED, BLUE, BLACK, GREEN, PURPLE = "#d62728", "#3182bd", "#000000", "#2ca02c", "#9467bd"
 GREY = "gray"
 LW, MS = 1.1, 4.5                 # their 1.9 / 8.5, scaled to print size
 
-# ── boxes (plot_paper_figures.py, tracy/plot_solution.py) ──────────────────
-LETTER_BOX = dict(boxstyle="circle,pad=0.25", facecolor="lightgrey", edgecolor="black", lw=0.6)
+# ── panel letters (plot_paper_figures.py) ──────────────────────────────────
+LETTER_FILL, LETTER_EDGE, LETTER_LW = "lightgrey", "black", 0.6
+LETTER_R = 6.1      # points: radius of the circle, the size the earlier text-box circle had
+LETTER_GAP = 3.5    # points between a corner letter's circle and each axis beside it
 
 # ── page and type ──────────────────────────────────────────────────────────
 FULL = 17.8 / 2.54                 # inches
@@ -71,6 +76,7 @@ STYLES = {
     "relief":     ("Greys_r", False),    # background under coloured symbols
     "power":      ("bone",    False),    # radar return
     "share":      ("viridis", False),
+    "reduction":  ("Blues",   False),    # fraction of an uncertainty removed, white where none
 }
 MINUS = "\N{MINUS SIGN}"
 HALO_LIGHT = [pe.Stroke(linewidth=1.9, foreground="white"), pe.Normal()]
@@ -104,13 +110,32 @@ def grid(ax):
     ax.set_axisbelow(True)
 
 
-def panel_letter(ax, letter, x=0.075, y=0.91, facecolor=None):
-    """Grey-circle panel letter at the top left (plot_paper_figures.panel_letter).
+def panel_letter(ax, letter, x=0.075, y=0.91, facecolor=None, corner=None):
+    """Grey-circle panel letter (plot_paper_figures.panel_letter), the glyph centred in the circle.
 
-    ``facecolor`` replaces the grey fill, for letters that also key a mark elsewhere."""
-    box = LETTER_BOX if facecolor is None else dict(LETTER_BOX, facecolor=facecolor)
-    ax.text(x, y, letter, transform=ax.transAxes, ha="center", va="center", fontsize=FS,
-            zorder=6, bbox=box)
+    The circle is centred at (x, y) in axes fractions, at the top left by default.  With
+    ``corner`` ("lower left", "upper left", "lower right" or "upper right") it sits in that corner
+    instead, LETTER_GAP points clear of both axes, so as far from the one as from the other.
+    ``facecolor`` replaces the grey fill, for letters that also key a mark elsewhere.
+
+    The circle has one size for every letter, and the glyph is drawn as its outline with the
+    middle of its ink on the circle's centre: centring the text box instead would set letters with
+    an ascender (b, d) high in the circle and letters with a descender (g) low."""
+    dx = dy = 0.0                                   # points from (x, y) to the circle's centre
+    if corner is not None:
+        vertical, horizontal = corner.split()
+        x, y = float(horizontal == "right"), float(vertical == "upper")
+        dx = (LETTER_R + LETTER_GAP) * (-1 if horizontal == "right" else 1)
+        dy = (LETTER_R + LETTER_GAP) * (-1 if vertical == "upper" else 1)
+    # points, measured from the point (x, y) of the axes
+    at = Affine2D().scale(1 / 72) + ax.figure.dpi_scale_trans + ScaledTranslation(x, y, ax.transAxes)
+    ax.add_artist(Circle((dx, dy), LETTER_R, transform=at, facecolor=facecolor or LETTER_FILL,
+                         edgecolor=LETTER_EDGE, lw=LETTER_LW, clip_on=False, zorder=6))
+    glyph = TextPath((0, 0), letter, size=FS)
+    ink = glyph.get_extents()
+    centre = Affine2D().translate(dx - (ink.x0 + ink.x1) / 2, dy - (ink.y0 + ink.y1) / 2)
+    ax.add_artist(PathPatch(glyph, transform=centre + at, facecolor="black", lw=0, clip_on=False,
+                            zorder=6))
 
 
 def row_label(ax, text, x=-0.06):
@@ -119,10 +144,34 @@ def row_label(ax, text, x=-0.06):
             fontsize=FS)
 
 
-def top_legend(fig, handles, ncol=None, y=1.0):
-    """One framed legend across the top of the figure, shared by every panel."""
-    return fig.legend(handles=handles, loc="lower center", bbox_to_anchor=(0.5, y),
-                      ncol=ncol or len(handles), frameon=True, handlelength=1.8,
+def _middle(fig, axes):
+    """Figure-fraction x halfway across ``axes`` as the layout places them; 0.5 without axes.
+
+    A legend anchored by its bbox, as these are, takes no part in the layout, so running the
+    layout here leaves the axes where the saved figure has them."""
+    axes = [] if axes is None else list(axes)
+    if not axes:
+        return 0.5
+    if fig.get_layout_engine() is not None:
+        fig.get_layout_engine().execute(fig)
+    boxes = [a.get_position() for a in axes]
+    return (min(b.x0 for b in boxes) + max(b.x1 for b in boxes)) / 2
+
+
+def top_legend(fig, handles, ncol=None, y=1.0, frameon=True, center_on=None):
+    """One legend across the top of the figure, shared by every panel; its lower edge sits at
+    figure fraction ``y``.  Framed, unless ``frameon`` is False.  Centred on the figure, or on
+    the axes in ``center_on``, so that labels beside them do not pull it off their middle."""
+    return fig.legend(handles=handles, loc="lower center", bbox_to_anchor=(_middle(fig, center_on), y),
+                      ncol=ncol or len(handles), frameon=frameon, handlelength=1.8,
+                      columnspacing=1.4, borderpad=0.4)
+
+
+def bottom_legend(fig, handles, ncol=None, y=0.0, frameon=True, center_on=None):
+    """top_legend's counterpart across the bottom of the figure: its upper edge sits at figure
+    fraction ``y``."""
+    return fig.legend(handles=handles, loc="upper center", bbox_to_anchor=(_middle(fig, center_on), y),
+                      ncol=ncol or len(handles), frameon=frameon, handlelength=1.8,
                       columnspacing=1.4, borderpad=0.4)
 
 
@@ -199,13 +248,14 @@ def frame(ax, box, scale=False):
         scalebar(ax)
 
 
-def scalebar(ax, loc=(0.07, 0.06), color=BLACK):
-    """Kilometre scale bar sized to a round fifth of the panel width."""
+def scalebar(ax, loc=(0.07, 0.06), color=BLACK, km=None):
+    """Kilometre scale bar sized to a round fifth of the panel width, or ``km`` long where a
+    small panel leaves too little blank space for that."""
     x0, x1 = ax.get_xlim()
     y0, y1 = ax.get_ylim()
     raw = abs(x1 - x0) / 5e3
     mag = 10 ** np.floor(np.log10(raw))
-    L = float(min([1, 2, 5, 10], key=lambda m: abs(m * mag - raw)) * mag)
+    L = float(km) if km else float(min([1, 2, 5, 10], key=lambda m: abs(m * mag - raw)) * mag)
     bx, by = x0 + loc[0] * (x1 - x0), y0 + loc[1] * (y1 - y0)
     ax.plot([bx, bx + L * 1e3], [by, by], color=color, lw=2.0, solid_capstyle="butt",
             zorder=6, path_effects=HALO_LIGHT)

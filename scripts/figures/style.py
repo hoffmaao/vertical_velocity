@@ -107,14 +107,7 @@ def use_paper_style() -> None:
 grid = fs.grid
 panel_letter = fs.panel_letter
 top_legend = fs.top_legend
-
-
-def bottom_legend(fig, handles, ncol=None, y=0.0):
-    """One framed legend across the bottom of the figure, the counterpart of
-    figstyle.top_legend: its upper edge sits at figure fraction ``y``."""
-    return fig.legend(handles=handles, loc="upper center", bbox_to_anchor=(0.5, y),
-                      ncol=ncol or len(handles), frameon=True, handlelength=1.8,
-                      columnspacing=1.4, borderpad=0.4)
+bottom_legend = fs.bottom_legend
 
 
 num = fs.num
