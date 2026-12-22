@@ -4,7 +4,8 @@ review point 1, 2026-12-17: is there more strain near the bed?).
 
     cd scripts && python ../results/review_holschuh_2026_12/bed_relief.py
 
-Needs radar_bed_20191226_01.csv (radar_bed.py) next to this script.  Reads no radar file.
+Needs radar_bed_20191226_01.csv (radar_bed.py) and vertical_degree_apres.npz (vertical_degree_test.py) next to
+this script.  Reads no radar file.
 
 The slab (thickness 2191 m, sliding at 421 m/yr, uniform viscosity 1e7 Pa yr, free slip; the medians of the
 stations of the line) is linear in the bed, so a bed profile along flow gives, by a Fourier transform, the mean
@@ -601,7 +602,7 @@ def analysis():
 
 
 def report(out):
-    """Print the numbers a reader of the README needs."""
+    """Print the main numbers of bed_relief.json."""
     sp = lambda d: f"{d['mean']:+.2f} [{d['p2_5']:+.2f}, {d['p97_5']:+.2f}]"            # noqa: E731
     s0 = f"sigma {dsx.HIGHPASS_KM[0]:g} km"
     n = out["station_sets"]

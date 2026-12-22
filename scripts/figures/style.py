@@ -1,5 +1,5 @@
-"""Figure style for the ApRES pipeline figures (GRL manuscript Figs. 1-3, S9
-and S10; fig_legendre_map.py composes fig05 over fig04 as Fig. 3).
+"""Figure style for the ApRES pipeline figures (README.md maps the
+scripts to the paper's figure numbers).
 
 The paper's figures all follow one grammar, after Morrow, Ghelichkhan &
 Kramer (2026), defined once in ``scripts/figstyle.py``.  This module adapts it

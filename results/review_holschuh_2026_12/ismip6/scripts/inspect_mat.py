@@ -1,6 +1,5 @@
 import sys
-import numpy as np
-from scipy.io import loadmat, whosmat
+from scipy.io import whosmat
 for f in sys.argv[1:]:
     print('=====', f)
     for name, shape, cls in whosmat(f):

@@ -1,4 +1,4 @@
-"""Figure S10 - how the englacial deformation relates to the bed beneath it.
+"""Paper Fig. 2, panel d - how the englacial deformation relates to the bed beneath it.
 
 For each fitted station on the survey line (the 73 transect stations and LTG)
 this tests three relations the paper's discussion leans on:

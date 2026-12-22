@@ -1,4 +1,4 @@
-r"""Main-text and supplement figures for the Thwaites vertical-velocity paper.
+r"""Figures for the Thwaites vertical-velocity paper.
 
 Pure matplotlib on archived results (no simulation): the per-run extracts from
 ``paper_extract.py`` plus the forward time series, UQ summaries and Hessian
@@ -9,9 +9,9 @@ ELL 3 km, ISMIP7 CESM2-WACCM ssp585 from 2015, 50 yr).
     python scripts/paper_figures.py --only S1 S4
 
 Writes figures/paper/<id>_<slug>.{png,pdf}:
-  F_setting  setting        model domain, surface speed, bed and the ApRES line (main text)
-  F_apres    apres          ApRES eps_zz profiles against both models (supporting information)
-  F_retreat  retreat_rates  5-yr VAF loss rate and sea-level contribution (main text)
+  F_setting  setting        model domain, surface speed, bed and the ApRES line
+  F_apres    apres          ApRES eps_zz profiles against both models
+  F_retreat  retreat_rates  5-yr VAF loss rate and sea-level contribution
   S1  summary        what the SSA / hybrid simulations and their UQ show
   S2  controls       MAP theta_A, theta_C and the hybrid - SSA difference
   S3  data_fit       surface speed residuals and the ApRES eps_zz fit
@@ -20,7 +20,8 @@ Writes figures/paper/<id>_<slug>.{png,pdf}:
   S6  trajectories   loss rate, melt and peak speed over 50 yr
   S7  grounding      speed, grounding line and thickness at 50 yr
   S8  spectrum       GN Hessian spectrum and how many modes the UQ needs
-and figures/paper/retreat_rates_rows.tex, the body of the retreat-rate table (Table S2).
+and figures/paper/retreat_rates_rows.tex, the body of the retreat-rate table.
+These ids are not the paper's figure numbers; README.md lists which figures the paper uses.
 
 Every visual choice comes from ``figstyle.py``, the Morrow et al. (2026)
 figure grammar the group's papers share; this file only decides what to show.
@@ -508,7 +509,7 @@ def fig_spectrum(d, tri, area, n):
     save(fig, "S8_spectrum")
 
 
-# ── main text: study area ───────────────────────────────────────────────────
+# ── F_setting: study area ───────────────────────────────────────────────────
 BEDMACHINE = Path("/media/andrew/wd1/projects/ismip7/antarctica/data/bedmachine/"
                   "NSIDC-0756_BedMachineAntarctica_19700101-20191001_V04.1.nc")
 APRES_FILE = DATA / "data" / "apres_legendre_fits.h5"
@@ -528,7 +529,7 @@ def antarctica(stride=20):
 
 
 def fig_setting(d, tri, area, n):
-    r"""Main-text Fig. 1: where the model domain and the ApRES line are."""
+    r"""F_setting: where the model domain and the ApRES line are."""
     box = full_box(d)
     fig, axs, caxs = fs.map_grid(1, [1, 1], aspect(box), group_gap=0.75)
     ex = d["ssa"]["ex"]
@@ -694,7 +695,7 @@ def place_picks(fig, ax, picks, segs, pts):
 
 
 def fig_apres(d, tri, area, n):
-    r"""Main-text figure: what the ApRES strain rates add. (a) Window-mean eps_zz along the
+    r"""F_apres: what the ApRES strain rates add. (a) Window-mean eps_zz along the
     line, observed and from both MAPs; (b-e) profiles at the station in each quarter of the
     line where the two models differ most, each marked in (a) by a small circle beside its
     point."""
@@ -767,9 +768,9 @@ def fig_apres(d, tri, area, n):
     save(fig, "F_apres")
 
 
-# ── main text: retreat rates ────────────────────────────────────────────────
+# ── F_retreat: retreat rates ────────────────────────────────────────────────
 def fig_retreat(d, tri, area, n):
-    r"""Main-text figure: 5-yr VAF loss rate and cumulative sea-level contribution, +/- 2 sigma."""
+    r"""F_retreat: 5-yr VAF loss rate and cumulative sea-level contribution, +/- 2 sigma."""
     fig, (a, b) = plt.subplots(1, 2, figsize=(fs.FULL, 2.9), layout="constrained")
     tot = []
     for m in MODELS:

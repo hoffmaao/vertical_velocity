@@ -1,5 +1,4 @@
 import sys
-import numpy as np
 from scipy.io import loadmat
 m = loadmat(sys.argv[1])
 pre = 'training_'

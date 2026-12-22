@@ -108,7 +108,7 @@ MODEL_EXTRACT = _env_path(
 )
 
 # Per-cell basal frictional power of the velocity-only SSA inversion, written by
-# dissipation_partition.py; Fig. S10 divides it by the sliding speed for the basal
+# dissipation_partition.py; figS10_bed_link.py divides it by the sliding speed for the basal
 # shear stress at each station.
 MODEL_DISSIPATION = _env_path(
     "MODEL_DISSIPATION", str(ROOT / "results" / "paper" / "dissipation_ssa.npz")
