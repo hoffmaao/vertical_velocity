@@ -73,7 +73,7 @@ def main():
     axm.plot(s.x * km, s.y * km, color="0.6", lw=0.6, zorder=2)
     bad = ~s.good
     axm.scatter(s.x[bad] * km, s.y[bad] * km, s=22, marker="x", color="0.55", lw=0.8, zorder=3)
-    for sig, kw in [(False, dict(facecolors="white", edgecolors=cmap(norm(s.D[~s.sig])), linewidths=1.0)),
+    for sig, kw in [(False, dict(facecolors="white", edgecolors=cmap(norm(s.D[~s.sig & s.good])), linewidths=1.0)),
                     (True, dict(c=s.D[s.sig], cmap=cmap, norm=norm, edgecolors="k", linewidths=0.3))]:
         m = (s.sig == sig) & s.good
         axm.scatter(s.x[m] * km, s.y[m] * km, s=22, zorder=3, **kw)

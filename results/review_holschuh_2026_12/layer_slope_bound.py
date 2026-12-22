@@ -20,10 +20,13 @@ station under the flight with the steepest layers (or --site; named in the panel
 velocity profile that is not a straight line in depth (the profile minus the degree 0-1 terms of its fit):
 measured (points) with its degree 2-4 fit, against the same part of the apparent deflection from layer
 geometry.  (c) Along the line, the amplitude of that part (degrees 2-4): measured A_s with its 1 sigma error
-against the apparent deflection; open triangles where the flight was more than 200 m from the station.
+against the apparent deflection; open triangles mark the stations where the flight was more than 200 m from the
+line and the two stations off the line (LTG and Lake1).
 
-Needs layer_advection_radar_stations.csv, radar_layer_slopes_20191226_01.csv, radar_bed_20191226_01.csv and
-depth_structure_stations.csv next to this script.  Writes layer_slope_bound.{png,pdf,json}.
+Needs layer_advection_radar_stations.csv, layer_advection_radar.json, radar_layer_slopes_20191226_01.csv and
+radar_bed_20191226_01.csv next to this script, results/paper/velocity_profiles_apres.npz (through
+layer_advection.u_rel_profiles), and the pipeline's profiles.nc and legendre_fits.csv (in layer_advection.PIPE).
+Writes layer_slope_bound.{png,pdf,json}.
 """
 import argparse
 import json
@@ -48,7 +51,7 @@ import style                                            # noqa: E402
 from apres.legendre import design_matrix, fit_profile   # noqa: E402
 import layer_advection as la                            # noqa: E402
 
-NEAR_M = 200.0                                          # a station is under the flight where the track is this close
+NEAR_M = 200.0                                          # the flight is over the line where the track is this close
 SLOPE_LIM_DEG = 1.25                                    # as radar_layer_slopes.py
 
 
@@ -86,7 +89,8 @@ def main():
     tab = pd.read_csv(HERE / "layer_advection_radar_stations.csv").sort_values("distance_km")
     track = pd.read_csv(HERE / "radar_bed_20191226_01.csv")
     tab["track_offset_m"] = np.interp(tab.distance_km, track.distance_km, track.track_offset_m)
-    tab["under"] = tab.track_offset_m <= NEAR_M
+    # track_offset_m is measured from the line, and LTG and Lake1 are off the line
+    tab["under"] = (tab.track_offset_m <= NEAR_M) & tab.site.str.match(r"G\d-")
     tab["ratio"] = tab.bias_A_s_radar / tab.A_s
     window = tuple(json.loads((HERE / "layer_advection_radar.json").read_text())["window"])
 
