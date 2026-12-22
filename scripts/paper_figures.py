@@ -659,6 +659,7 @@ def place_picks(fig, ax, picks, segs, pts):
     segs = [(to_px(a), to_px(b), hw * px) for a, b, hw in segs]
     pts = [(to_px(q), r * px) for q, r in pts]
     rects = [t.get_bbox_patch().get_window_extent() for t in ax.texts if t.get_bbox_patch()]
+    rects += [p.get_window_extent() for p in ax.patches if p.get_gid() == "panel_letter"]
     box = ax.get_window_extent()
     ring = [(f * dx, f * dy) for f in (1.0, 1.3) for dx, dy in PICK_RING]
     placed, chosen = [], []

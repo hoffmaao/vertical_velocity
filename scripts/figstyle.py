@@ -130,12 +130,13 @@ def panel_letter(ax, letter, x=0.075, y=0.91, facecolor=None, corner=None):
     # points, measured from the point (x, y) of the axes
     at = Affine2D().scale(1 / 72) + ax.figure.dpi_scale_trans + ScaledTranslation(x, y, ax.transAxes)
     ax.add_artist(Circle((dx, dy), LETTER_R, transform=at, facecolor=facecolor or LETTER_FILL,
-                         edgecolor=LETTER_EDGE, lw=LETTER_LW, clip_on=False, zorder=6))
+                         edgecolor=LETTER_EDGE, lw=LETTER_LW, clip_on=False, zorder=6,
+                         gid="panel_letter"))
     glyph = TextPath((0, 0), letter, size=FS)
     ink = glyph.get_extents()
     centre = Affine2D().translate(dx - (ink.x0 + ink.x1) / 2, dy - (ink.y0 + ink.y1) / 2)
     ax.add_artist(PathPatch(glyph, transform=centre + at, facecolor="black", lw=0, clip_on=False,
-                            zorder=6))
+                            zorder=6, gid="panel_letter"))
 
 
 def row_label(ax, text, x=-0.06):

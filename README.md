@@ -18,7 +18,7 @@ approximation (SSA, plug flow).
 | `output/logs/`| Run logs, grouped by stage (`prior`, `inversion`, `lcurve`, `eigendec`, `forward`, `mismip`)    |
 | `manuscript/` | Methods text and bibliography                                                                   |
 | `docs/`       | Geometry-consistency rule (`geometry_consistency.md`); notes on tlm_adjoint / pyadjoint Hessian issues |
-| `data/`, `mesh/`, `results/` | Inputs, meshes/checkpoints and large numerical outputs (not tracked, ~57 GB)      |
+| `data/`, `mesh/`, `results/` | Inputs, meshes/checkpoints and large numerical outputs (not tracked, ~57 GB), except the review scripts under `results/review_holschuh_2026_12/`, which are tracked (force-added by name) |
 
 ## Pipeline
 
@@ -54,7 +54,7 @@ scripts/uq_vaf_pcg.py                         exact posterior sigma of VAF(t) by
 scripts/uq_vaf.py --K 1500                    K-mode (low-rank) posterior sigma
 scripts/paper_extract.py --model M            fields behind the paper figures (Firedrake)
 scripts/paper_extract_profiles.py --model M   modelled ApRES eps_zz profiles (Firedrake)
-scripts/paper_figures.py                      every paper figure + the retreat-rate table
+scripts/paper_figures.py                      figures/paper/: figures, numbers.json, retreat-rate table
 ```
 
 `output/launch/launch_bilap_chain.sh` runs the forward, eigendecomposition and UQ stages.
@@ -91,14 +91,20 @@ numbers are not the paper's, so figure labels avoid numbers and the captions sup
 |---|---|---|
 | Fig. 1 | `scripts/figures/fig01_overview.py` | `figures/strain_pipeline/fig01_overview` |
 | Fig. 2 | `scripts/figures/fig02_section.py` | `figures/strain_pipeline/fig02_section` |
+| Fig. 2, panel d | `scripts/figures/figS10_bed_link.py` | `figures/strain_pipeline/figS10_bed_link`, `results/vertical_velocity/bed_link.json`; needs `results/paper/extract_ssa.npz` (`paper_extract.py`) and `results/paper/dissipation_ssa.npz` (`dissipation_partition.py`), Firedrake scripts outside `run_pipeline.sh` |
 | Fig. 3 | `scripts/figures/fig_legendre_map.py`: `fig05_legendre.py` as panels a-d over `fig04_map.py` as e-f | `figures/strain_pipeline/fig_legendre_map` |
-| Fig. 4 | `scripts/paper_figures.py` (F_retreat) | `figures/paper/F_retreat_rates` |
+| Fig. 4 (CESM2-WACCM) and Fig. S7 (MRI-ESM2-0) | `scripts/plot_ismip7_ensemble.py` | not in the repository yet; a separate PR adds the script |
+| Fig. S1 | `scripts/paper_figures.py` (S2_controls) | `figures/paper/S2_controls` |
+| Fig. S2 | `scripts/paper_figures.py` (S3_data_fit) | `figures/paper/S3_data_fit` |
+| Fig. S3 | `scripts/figures/fig03_strain_regression.py` | `figures/strain_pipeline/fig03_strain_regression` |
+| Fig. S4 | `scripts/paper_figures.py` (F_apres) | `figures/paper/F_apres` |
+| Fig. S5 | `scripts/fig_apres_attribution.py` | not in the repository yet; a separate PR adds the script |
+| Fig. S6 | `scripts/plot_ismip7_smb_split.py` | not in the repository yet; a separate PR adds the script |
+| Fig. S8 | `results/review_holschuh_2026_12/layer_slope_bound.py` | `layer_slope_bound.{png,pdf,json}` beside the script |
+| Table S1 | `scripts/paper_figures.py` | `figures/paper/numbers.json` |
 | (dissipation, out of the paper for now) | `scripts/plot_dissipation.py` | `figures/paper/F_dissipation` |
-| Figs. S1-S8 | `scripts/paper_figures.py` (S1-S8) | `figures/paper/S*` |
-| Fig. S9 | `scripts/figures/fig03_strain_regression.py` | `figures/strain_pipeline/fig03_strain_regression` |
-| Fig. S10 | `scripts/figures/figS10_bed_link.py` | `figures/strain_pipeline/figS10_bed_link`, `results/vertical_velocity/bed_link.json`; needs `results/paper/extract_ssa.npz` (`paper_extract.py`) and `results/paper/dissipation_ssa.npz` (`dissipation_partition.py`), Firedrake scripts outside `run_pipeline.sh` |
-| Fig. S11 | `scripts/paper_figures.py` (F_apres) | `figures/paper/F_apres` |
-| Table S2 rows | `scripts/paper_figures.py` (F_retreat) | `figures/paper/retreat_rates_rows.tex` |
+
+The other figures `paper_figures.py` makes (S1_summary, S4_posterior_std, S5_sensitivity, S6_trajectories, S7_grounding, S8_spectrum, F_retreat_rates, F_setting) are not in the current paper.
 
 ```
 scripts/run_pipeline.sh            all stages below, in order (env: PY_ANALYSIS, PY_FIGURES, JOBS)
@@ -122,6 +128,6 @@ External datasets (BedMachine, MEaSUREs, ASE velocity mosaics, REMA, MOA, coastl
 IceLines, grounding lines, the vibroseismic bed attributes) are located through
 `scripts/paths.py`, with an environment variable override for each. Fig. 1 also outlines
 the model domain from the mesh extract written by `paper_extract.py` (`MODEL_EXTRACT`,
-default `results/paper/extract_ssa.npz`); Fig. S10 reads it too, with the basal
+default `results/paper/extract_ssa.npz`); `figS10_bed_link.py` reads it too, with the basal
 frictional power from `dissipation_partition.py` (`MODEL_DISSIPATION`, default
 `results/paper/dissipation_ssa.npz`).

@@ -27,8 +27,9 @@ Two things to know before using the profile:
     resolved here (the JSON lists the stations where a pick is more than 60 m from its median difference to
     the thickness).
 
-The flight runs on beyond both ends of the line, and radar_layer_slopes.section puts every trace within 2 km
-of an end point into the first or the last bin: those two bins are dropped here.
+The flight runs on beyond both ends of the line.  radar_layer_slopes.section leaves out the traces beyond the
+ends; track() still reads them, to mark the bins they fall in (they project onto the end points), and those bins
+are dropped here, which keeps the bins of the earlier version.
 
 Writes radar_bed_20191226_01.csv (one row per 50 m bin), radar_bed.json (with the picks at every station of
 the line) and radar_bed.{png,pdf}.
@@ -92,17 +93,18 @@ def track(s, xy, dist):
         with h5py.File(rl.RADAR / SEGMENT / f"Data_{SEGMENT}_{fr}.mat", "r") as f:
             surf, elev = f["Surface"][()].ravel(), f["Elevation"][()].ravel()
             lat, lon = f["Latitude"][()].ravel(), f["Longitude"][()].ravel()
-        s_km, o = rl.project(*T.transform(lon, lat), xy, dist)
-        keep = (o < 2e3) & np.isfinite(surf)                                # the traces of rl.section
+        s_km, o, past = rl.project(*T.transform(lon, lat), xy, dist)
+        keep = (o < 2e3) & np.isfinite(surf)            # the traces of rl.section, and those past the ends
         ss.append(s_km[keep] * 1e3)
         oo.append(o[keep])
         ee.append((elev - C_AIR * surf / 2)[keep])
-        bb.append((np.isclose(s_km, dist[0], atol=1e-9) | np.isclose(s_km, dist[-1], atol=1e-9))[keep])
+        bb.append(past[keep])
     ss, oo, ee, bb = (np.concatenate(v) for v in (ss, oo, ee, bb))
     idx = np.digitize(ss, np.r_[s - rl.DS / 2, s[-1] + rl.DS / 2]) - 1
     mean = lambda v: np.array([v[(idx == i) & ~bb].mean() if ((idx == i) & ~bb).any() else np.nan   # noqa: E731
                                for i in range(len(s))])
-    return mean(oo), mean(ee), np.bincount(idx[bb], minlength=len(s)) > 0
+    inside = (idx >= 0) & (idx < len(s))
+    return mean(oo), mean(ee), np.bincount(idx[bb & inside], minlength=len(s)) > 0
 
 
 def picks(z, P, H0):
@@ -292,7 +294,7 @@ def figure(s, z, P, H0, W, pmax, pedge, offb, st, downstream):
 
 def main():
     xy, dist, downstream, (dH, hH) = rl.line()
-    s, z, P, _ = rl.section(SEGMENT, rl.SEGMENTS[SEGMENT], xy, dist)
+    s, z, P, _, _ = rl.section(SEGMENT, rl.SEGMENTS[SEGMENT], xy, dist)
     offb, surface, beyond = track(s, xy, dist)
     s, P, offb, surface = s[~beyond], P[~beyond], offb[~beyond], surface[~beyond]
     H0 = np.interp(s / 1e3, dH, hH)

@@ -1,5 +1,5 @@
 r"""Attribute the change of the vertical strain rate with depth to Glen's law in the higher-order (hybrid) model
-(Nick Holschuh point 1a; the user, 2026-12-22).  Reads the solves already done by vertical_degree_test.py
+(Nick Holschuh's review point 1a, 2026-12-22).  Reads the solves already done by vertical_degree_test.py
 (vertical_degree_apres.npz: the MAP with ApRES at vertical degree 1-4); solves nothing.
 
 At every depth  eps_zz = c * tau_zz',  c = 1 / (2 mu) = A^(1/n) eps_e^(1 - 1/n)  (icepack.models.hybrid.stresses).

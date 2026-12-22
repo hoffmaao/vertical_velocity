@@ -1,6 +1,6 @@
 r"""What depth structure of the vertical strain rate does sliding over bed relief give, once the stress
-balance is not hydrostatic?  The linear Stokes response of a slab (Nick Holschuh's point 1, email of
-2026-12-17; part of the answer to "are we getting more strain near the bed").
+balance is not hydrostatic?  The linear Stokes response of a slab (Nick Holschuh's review point 1,
+2026-12-17: part of the answer to whether there is more strain near the bed).
 
     cd scripts && python ../results/review_holschuh_2026_12/stokes_slab.py
 
