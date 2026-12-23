@@ -1,4 +1,4 @@
-"""Figure 4 - map view of the deformation measured along the transect.
+"""Paper Fig. 3, panels e-f - map view of the deformation measured along the transect.
 
 Two stacked map panels over the same ground, with bed topography beneath:
 the depth-averaged vertical strain rate above, and the share of the

@@ -78,9 +78,9 @@ no longer uses these seven; its figures are listed below.
 
 ### Figures currently in the manuscript (ApRES strain pipeline)
 
-The manuscript in hoffmaao/paper-thwaites-nonlinear-deformation still uses the
-figures in `figures/strain_pipeline/` (tabled below), not the
-output of `manuscript_figures.py`. They come from a separate pipeline that processes the
+The manuscript in hoffmaao/paper-thwaites-nonlinear-deformation uses the figures tabled
+below, not the output of `manuscript_figures.py`. Those in `figures/strain_pipeline/`
+come from a separate pipeline that processes the
 raw repeat bursts itself, with the `apres/` package, instead of reading
 `data/apres_legendre_fits.h5`. Its Legendre fit (`fit_legendre.py`, `apres/legendre.py`)
 is not the same as the one in `manuscript_prepare.py`, so check which pipeline a number in
@@ -116,7 +116,7 @@ scripts/compute_vertical_velocities.py repeat-pair cross-correlation -> results/
 scripts/compute_strain_rates.py        -> results/vertical_velocity/strain_profiles.nc
 scripts/compute_surface_strain.py      ASE annual velocity mosaics -> results/sites/surface_strain.csv
 scripts/fit_legendre.py                -> results/vertical_velocity/legendre_fits.csv
-scripts/figures/fig0{1..5}_*.py        -> figures/strain_pipeline/fig0N_*.{png,pdf} (PyGMT for Figs. 1 and 4)
+scripts/figures/fig0{1..5}_*.py        -> figures/strain_pipeline/fig0N_*.{png,pdf} (PyGMT for fig01 and fig04)
 scripts/figures/fig_legendre_map.py    -> figures/strain_pipeline/fig_legendre_map.{png,pdf} (paper Fig. 3: fig05 over fig04)
 scripts/figures/figS10_bed_link.py     -> figures/strain_pipeline/figS10_bed_link.{png,pdf}, results/vertical_velocity/bed_link.json
 ```
@@ -126,7 +126,7 @@ al. 2026) through `scripts/figures/style.py`, which also carries it over to PyGM
 module docstring lists the conventions and where these figures depart from them.
 
 External datasets (BedMachine, MEaSUREs, ASE velocity mosaics, REMA, MOA, coastlines,
-IceLines, grounding lines, the vibroseismic bed attributes) are located through
+IceLines, grounding lines, the vibroseismic bed attributes, the CReSIS radar SAR images) are located through
 `scripts/paths.py`, with an environment variable override for each. Fig. 1 also outlines
 the model domain from the mesh extract written by `paper_extract.py` (`MODEL_EXTRACT`,
 default `results/paper/extract_ssa.npz`); `figS10_bed_link.py` reads it too, with the basal
