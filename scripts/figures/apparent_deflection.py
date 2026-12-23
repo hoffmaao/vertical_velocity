@@ -58,15 +58,14 @@ import matplotlib.pyplot as plt                         # noqa: E402
 from matplotlib.colors import Normalize                 # noqa: E402
 from matplotlib.lines import Line2D                     # noqa: E402
 
+import data                                             # noqa: E402
 import figstyle as fs                                   # noqa: E402
 import paths                                            # noqa: E402
 import style                                            # noqa: E402
 from apres.legendre import design_matrix, fit_profile   # noqa: E402
-from fit_legendre import choose_window                  # noqa: E402
 
 OUT = paths.RESULTS / "layer_slopes"
 SLOPES = OUT / "radar_layer_slopes_20191226_01.csv"
-MIN_SEGMENTS = 100                                      # the paper's screen (fit_legendre.py default)
 NEAR_M = 200.0                                          # the flight is over the line where the track is this close
 SLOPE_LIM_DEG = 1.25                                    # colour limits of (a), ten bands
 
@@ -104,21 +103,20 @@ def slope_at(dist_km, zeta, slopes):
 
 
 def load_profiles():
-    """The pipeline's velocity profiles and the fitting window: site -> dict(d, w, sw, H, dist_km), window."""
+    """The pipeline's velocity profiles and the window legendre_fits.csv was fitted on: site ->
+    dict(d, w, sw, H, dist_km), window."""
     ds = xr.open_dataset(paths.VV_PROFILES)
-    lf = pd.read_csv(paths.VERTICAL_VELOCITY / "legendre_fits.csv").set_index("site")
-    out, reach = {}, []
+    lf = pd.read_csv(data.FITS, float_precision="round_trip").set_index("site")
+    out = {}
     for i, site in enumerate(str(s) for s in ds["site"].values):
         depth, w, sw = (ds[k].values[i] for k in ("depth", "w", "sigma_w"))
         H = float(lf.loc[site, "thickness_m"])
-        if np.isfinite(depth).sum() >= MIN_SEGMENTS:
-            reach.append(np.nanmax(depth) / H if np.isfinite(H) else np.nan)
-        # the paper's 75: a fit, at least MIN_SEGMENTS segments, and a record reaching the bottom of the window
+        # the paper's 75: a fit, enough coherent segments, and a record reaching the bottom of the window
         if lf.loc[site, "status"] == "ok" and lf.loc[site, "passes_screen"] and lf.loc[site, "reaches_window"]:
             good = np.isfinite(depth) & np.isfinite(w) & np.isfinite(sw)
             out[site] = dict(d=depth[good], w=w[good], sw=sw[good], H=H, dist_km=float(ds["distance_km"].values[i]),
                              c=lf.loc[site, ["c0", "c1", "c2", "c3", "c4"]].to_numpy(float))
-    return out, choose_window(np.array(reach))
+    return out, data.fitting_window(lf)
 
 
 def station_table(prof, window, slopes):
@@ -175,7 +173,7 @@ def main():
                                                    for j in np.flatnonzero(in_win)]) ** 2))
                       for x in tab.distance_km])
     tab["slope_rms_deg"] = steep
-    site = args.site or tab.site[tab.under].iloc[int(np.argmax(steep[tab.under.to_numpy()]))]
+    site = args.site or tab.site[tab.under].iloc[int(np.nanargmax(steep[tab.under.to_numpy()]))]
     row = tab.set_index("site").loc[site]
     p = prof[site]
     keep = (p["d"] / p["H"] >= window[0]) & (p["d"] / p["H"] <= window[1])

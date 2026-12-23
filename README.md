@@ -101,7 +101,7 @@ numbers are not the paper's, so figure labels avoid numbers and the captions sup
 | Fig. S5 | `scripts/fig_apres_attribution.py` | not in the repository yet; a separate PR adds the script |
 | Fig. S6 | `scripts/plot_ismip7_smb_split.py` | not in the repository yet; a separate PR adds the script |
 | Fig. S8 | `scripts/figures/radar_layer_slopes.py`, then `scripts/figures/apparent_deflection.py` | `figures/strain_pipeline/apparent_deflection`, `results/layer_slopes/apparent_deflection.json`; needs the radar SAR images (`CRESIS_SAR_DIR`, not in the public archive) and `results/paper/velocity_profiles_apres.npz` (its script is not in the repository yet; a separate PR adds it) |
-| Fig. S9 | `scripts/withheld_stations.py` | `figures/paper/withheld_stations`, `results/paper/withheld_stations.json`; needs `results/footprint/` and `data/apres_pipeline_v3.h5` (their scripts are not in the repository yet; a separate PR adds them) |
+| Fig. S9 | `scripts/withheld_stations.py` | `figures/paper/withheld_stations`, `results/paper/withheld_stations.json`; needs `results/footprint/` and `data/apres_pipeline_v3.h5` (their scripts are not in the repository yet; a separate PR adds them), and `results/paper/profiles_{ssa,hybrid,hybrid_noapres}.npz` from `paper_extract_profiles.py` (its `--noapres` option and the v3 station set come with the same PR) |
 | Table S1 | `scripts/paper_figures.py` | `figures/paper/numbers.json` |
 | (dissipation, out of the paper for now) | `scripts/plot_dissipation.py` | `figures/paper/F_dissipation` |
 

@@ -7,7 +7,7 @@ stations against assimilated ones along the ApRES line (paper Fig. S9).
 
 1. The paper's metric on the nonlinear MAPs.  main.tex compares the 100-800 m window mean of eps_zz at the
    85 stations on the line with the hybrid MAP that assimilated them and with the SSA MAP.  The
-   hybrid inverted from surface velocity alone (paper_extract_profiles.py --noapres) has seen
+   hybrid inverted from surface velocity alone (profiles_hybrid_noapres.npz) has seen
    no station.  The window mean is mostly the horizontal divergence, which SSA has too; the depth gradient of
    eps_zz across the window is the part of the profile the hybrid gives its shear and SSA cannot (SSA's
    eps_zz is uniform in depth), so it is compared as well: a weighted straight line through the assimilated
@@ -30,7 +30,10 @@ stations against assimilated ones along the ApRES line (paper Fig. S9).
    leaves chi2 12608 where the nonlinear velocity + ApRES MAP leaves 10335 (footprint.json).
 
 Needs data/apres_pipeline_v3.h5 (prepare_apres_v3.py), results/footprint/ (the 174 exact solves of
-apres_footprint.py) and results/paper/profiles_<model>.npz (paper_extract_profiles.py).
+apres_footprint.py) and results/paper/profiles_{ssa,hybrid,hybrid_noapres}.npz (paper_extract_profiles.py at
+the stations of the v3 product, with --noapres for the last).  The --noapres option of
+paper_extract_profiles.py and the v3 station set are not in the repository yet; they come with the separate
+pull request that adds the other inputs.
 Writes results/paper/withheld_stations.{json,npz}, the cache withheld_stations_cache.npz beside them, and
 figures/paper/withheld_stations.{png,pdf}.
 """
