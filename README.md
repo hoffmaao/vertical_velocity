@@ -54,7 +54,7 @@ scripts/uq_vaf_pcg.py                         exact posterior sigma of VAF(t) by
 scripts/uq_vaf.py --K 1500                    K-mode (low-rank) posterior sigma
 scripts/paper_extract.py --model M            fields behind the paper figures (Firedrake)
 scripts/paper_extract_profiles.py --model M   modelled ApRES eps_zz profiles (Firedrake)
-scripts/paper_figures.py                      every paper figure + the retreat-rate table
+scripts/paper_figures.py                      figures/paper/: figures, numbers.json, retreat-rate table
 ```
 
 `output/launch/launch_bilap_chain.sh` runs the forward, eigendecomposition and UQ stages.
@@ -78,9 +78,9 @@ no longer uses these seven; its figures are listed below.
 
 ### Figures currently in the manuscript (ApRES strain pipeline)
 
-The manuscript in hoffmaao/paper-thwaites-nonlinear-deformation still uses the
-figures in `figures/strain_pipeline/` (tabled below), not the
-output of `manuscript_figures.py`. They come from a separate pipeline that processes the
+The manuscript in hoffmaao/paper-thwaites-nonlinear-deformation uses the figures tabled
+below, not the output of `manuscript_figures.py`. Those in `figures/strain_pipeline/`
+come from a separate pipeline that processes the
 raw repeat bursts itself, with the `apres/` package, instead of reading
 `data/apres_legendre_fits.h5`. Its Legendre fit (`fit_legendre.py`, `apres/legendre.py`)
 is not the same as the one in `manuscript_prepare.py`, so check which pipeline a number in
@@ -91,14 +91,21 @@ numbers are not the paper's, so figure labels avoid numbers and the captions sup
 |---|---|---|
 | Fig. 1 | `scripts/figures/fig01_overview.py` | `figures/strain_pipeline/fig01_overview` |
 | Fig. 2 | `scripts/figures/fig02_section.py` | `figures/strain_pipeline/fig02_section` |
+| Fig. 2, panel d | `scripts/figures/figS10_bed_link.py` | `figures/strain_pipeline/figS10_bed_link`, `results/vertical_velocity/bed_link.json`; needs `results/paper/extract_ssa.npz` (`paper_extract.py`) and `results/paper/dissipation_ssa.npz` (`dissipation_partition.py`), Firedrake scripts outside `run_pipeline.sh` |
 | Fig. 3 | `scripts/figures/fig_legendre_map.py`: `fig05_legendre.py` as panels a-d over `fig04_map.py` as e-f | `figures/strain_pipeline/fig_legendre_map` |
-| Fig. 4 | `scripts/paper_figures.py` (F_retreat) | `figures/paper/F_retreat_rates` |
+| Fig. 4 (CESM2-WACCM) and Fig. S7 (MRI-ESM2-0) | `scripts/plot_ismip7_ensemble.py` | not in the repository yet; a separate PR adds the script |
+| Fig. S1 | `scripts/paper_figures.py` (S2_controls) | `figures/paper/S2_controls` |
+| Fig. S2 | `scripts/paper_figures.py` (S3_data_fit) | `figures/paper/S3_data_fit` |
+| Fig. S3 | `scripts/figures/fig03_strain_regression.py` | `figures/strain_pipeline/fig03_strain_regression` |
+| Fig. S4 | `scripts/paper_figures.py` (F_apres) | `figures/paper/F_apres` |
+| Fig. S5 | `scripts/fig_apres_attribution.py` | not in the repository yet; a separate PR adds the script |
+| Fig. S6 | `scripts/plot_ismip7_smb_split.py` | not in the repository yet; a separate PR adds the script |
+| Fig. S8 | `scripts/figures/radar_layer_slopes.py`, then `scripts/figures/apparent_deflection.py` | `figures/strain_pipeline/apparent_deflection`, `results/layer_slopes/apparent_deflection.json`; needs the radar SAR images (`CRESIS_SAR_DIR`, not in the public archive) and `results/paper/velocity_profiles_apres.npz` (its script is not in the repository yet; a separate PR adds it) |
+| Fig. S9 | `scripts/withheld_stations.py` | `figures/paper/withheld_stations`, `results/paper/withheld_stations.json`; needs `results/footprint/` and `data/apres_pipeline_v3.h5` (their scripts are not in the repository yet; a separate PR adds them), and `results/paper/profiles_{ssa,hybrid,hybrid_noapres}.npz` from `paper_extract_profiles.py` (its `--noapres` option and the v3 station set come with the same PR) |
+| Table S1 | `scripts/paper_figures.py` | `figures/paper/numbers.json` |
 | (dissipation, out of the paper for now) | `scripts/plot_dissipation.py` | `figures/paper/F_dissipation` |
-| Figs. S1-S8 | `scripts/paper_figures.py` (S1-S8) | `figures/paper/S*` |
-| Fig. S9 | `scripts/figures/fig03_strain_regression.py` | `figures/strain_pipeline/fig03_strain_regression` |
-| Fig. S10 | `scripts/figures/figS10_bed_link.py` | `figures/strain_pipeline/figS10_bed_link`, `results/vertical_velocity/bed_link.json`; needs `results/paper/extract_ssa.npz` (`paper_extract.py`) and `results/paper/dissipation_ssa.npz` (`dissipation_partition.py`), Firedrake scripts outside `run_pipeline.sh` |
-| Fig. S11 | `scripts/paper_figures.py` (F_apres) | `figures/paper/F_apres` |
-| Table S2 rows | `scripts/paper_figures.py` (F_retreat) | `figures/paper/retreat_rates_rows.tex` |
+
+The other figures `paper_figures.py` makes (S1_summary, S4_posterior_std, S5_sensitivity, S6_trajectories, S7_grounding, S8_spectrum, F_retreat_rates, F_setting) are not in the current paper.
 
 ```
 scripts/run_pipeline.sh            all stages below, in order (env: PY_ANALYSIS, PY_FIGURES, JOBS)
@@ -109,7 +116,7 @@ scripts/compute_vertical_velocities.py repeat-pair cross-correlation -> results/
 scripts/compute_strain_rates.py        -> results/vertical_velocity/strain_profiles.nc
 scripts/compute_surface_strain.py      ASE annual velocity mosaics -> results/sites/surface_strain.csv
 scripts/fit_legendre.py                -> results/vertical_velocity/legendre_fits.csv
-scripts/figures/fig0{1..5}_*.py        -> figures/strain_pipeline/fig0N_*.{png,pdf} (PyGMT for Figs. 1 and 4)
+scripts/figures/fig0{1..5}_*.py        -> figures/strain_pipeline/fig0N_*.{png,pdf} (PyGMT for fig01 and fig04)
 scripts/figures/fig_legendre_map.py    -> figures/strain_pipeline/fig_legendre_map.{png,pdf} (paper Fig. 3: fig05 over fig04)
 scripts/figures/figS10_bed_link.py     -> figures/strain_pipeline/figS10_bed_link.{png,pdf}, results/vertical_velocity/bed_link.json
 ```
@@ -119,9 +126,9 @@ al. 2026) through `scripts/figures/style.py`, which also carries it over to PyGM
 module docstring lists the conventions and where these figures depart from them.
 
 External datasets (BedMachine, MEaSUREs, ASE velocity mosaics, REMA, MOA, coastlines,
-IceLines, grounding lines, the vibroseismic bed attributes) are located through
+IceLines, grounding lines, the vibroseismic bed attributes, the CReSIS radar SAR images) are located through
 `scripts/paths.py`, with an environment variable override for each. Fig. 1 also outlines
 the model domain from the mesh extract written by `paper_extract.py` (`MODEL_EXTRACT`,
-default `results/paper/extract_ssa.npz`); Fig. S10 reads it too, with the basal
+default `results/paper/extract_ssa.npz`); `figS10_bed_link.py` reads it too, with the basal
 frictional power from `dissipation_partition.py` (`MODEL_DISSIPATION`, default
 `results/paper/dissipation_ssa.npz`).

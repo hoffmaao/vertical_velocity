@@ -1,4 +1,4 @@
-"""Figure 5 - the shifted-Legendre decomposition, and what it can resolve.
+"""Paper Fig. 3, panels a-d - the shifted-Legendre decomposition, and what it can resolve.
 
 Four panels, left to right:
 

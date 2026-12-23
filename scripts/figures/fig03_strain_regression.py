@@ -1,4 +1,4 @@
-"""Figure 3 - near-surface strain rate against what the surface velocity implies.
+"""Paper Fig. S3 - near-surface strain rate against what the surface velocity implies.
 
 Incompressibility gives eps_zz = -(du/dx + dv/dy), so a surface velocity field
 predicts a vertical strain rate at every site.  That prediction is a statement

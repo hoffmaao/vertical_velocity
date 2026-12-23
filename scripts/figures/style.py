@@ -1,5 +1,5 @@
-"""Figure style for the ApRES pipeline figures (GRL manuscript Figs. 1-3, S9
-and S10; fig_legendre_map.py composes fig05 over fig04 as Fig. 3).
+"""Figure style for the ApRES pipeline figures (README.md maps the
+scripts to the paper's figure numbers).
 
 The paper's figures all follow one grammar, after Morrow, Ghelichkhan &
 Kramer (2026), defined once in ``scripts/figstyle.py``.  This module adapts it
@@ -107,14 +107,7 @@ def use_paper_style() -> None:
 grid = fs.grid
 panel_letter = fs.panel_letter
 top_legend = fs.top_legend
-
-
-def bottom_legend(fig, handles, ncol=None, y=0.0):
-    """One framed legend across the bottom of the figure, the counterpart of
-    figstyle.top_legend: its upper edge sits at figure fraction ``y``."""
-    return fig.legend(handles=handles, loc="upper center", bbox_to_anchor=(0.5, y),
-                      ncol=ncol or len(handles), frameon=True, handlelength=1.8,
-                      columnspacing=1.4, borderpad=0.4)
+bottom_legend = fs.bottom_legend
 
 
 num = fs.num
