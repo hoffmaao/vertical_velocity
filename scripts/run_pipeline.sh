@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Rebuild the ApRES vertical-velocity analysis and Figs. 1-5 of the GRL manuscript
+# Rebuild the ApRES vertical-velocity analysis and its figures in the GRL manuscript
 # as it currently stands (figures/strain_pipeline/) from the raw data, in
 # dependency order.  manuscript_prepare.py + manuscript_figures.py are a separate,
 # later rebuild of the manuscript figures; see README.
@@ -48,7 +48,7 @@ run "$PY_FIGURES" scripts/figures/fig04_map.py
 run "$PY_FIGURES" scripts/figures/fig05_legendre.py
 # Paper Fig. 3: the two above, redrawn as panels a-d and e-f and stacked (needs pdftex, pdfinfo, pdftoppm).
 run "$PY_FIGURES" scripts/figures/fig_legendre_map.py
-# Fig. S10 also needs results/paper/extract_ssa.npz (paper_extract.py, MODEL_EXTRACT) and
+# figS10_bed_link.py also needs results/paper/extract_ssa.npz (paper_extract.py, MODEL_EXTRACT) and
 # results/paper/dissipation_ssa.npz (dissipation_partition.py, MODEL_DISSIPATION), both
 # Firedrake scripts outside this pipeline.
 run "$PY_FIGURES" scripts/figures/figS10_bed_link.py
